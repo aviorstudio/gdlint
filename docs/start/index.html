@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A project-local hygiene checker for Godot GDScript projects.">
+  <meta name="theme-color" content="#101419">
+  <meta property="og:title" content="Quickstart · gdlint">
+  <meta property="og:description" content="A project-local hygiene checker for Godot GDScript projects.">
+  <meta property="og:image" content="http://www.gdlint.dev/assets/findings.png">
+  <title>Quickstart · gdlint</title>
+  <link rel="canonical" href="http://www.gdlint.dev/start/">
+  <link rel="icon" href="../assets/gdlint.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../" aria-label="gdlint home"><img src="../assets/gdlint.svg" width="31" height="31" alt="">gdlint</a>
+      <nav class="navigation" aria-label="Main navigation"><a href="../start/" aria-current="page">Quickstart</a><a href="../docs/">Docs</a><a href="https://github.com/aviorstudio/gdlint">GitHub</a></nav>
+    </div>
+  </header>
+  <main id="main">
+<div class="docs-layout wrap">
+  <aside class="on-page">
+    <nav aria-label="On this page">
+      <a href="#install">Install gdlint</a>
+      <a href="#check">Run your first check</a>
+      <a href="#configure">Share your project settings</a>
+    </nav>
+  </aside>
+  <article class="article">
+    <h1 class="visually-hidden">Quickstart</h1>
+<section>
+  <h2 id="install">Install gdlint</h2>
+<p>The installer selects the Linux or macOS archive for x86-64 or arm64, checks its checksum, and writes the binary to <code>~/.local/bin</code>. Add that directory to <code>PATH</code> if your shell cannot find the command.</p><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>curl -fsSL https://raw.githubusercontent.com/aviorstudio/gdlint/main/install.sh | sh</code><button type="button" class="copy" data-copy aria-label="Copy install gdlint command" title="Copy" hidden></button></div></div><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint version</code><button type="button" class="copy" data-copy aria-label="Copy check the version command" title="Copy" hidden></button></div></div><p>On Windows, unpack the matching x86-64 or arm64 archive from <a href="https://github.com/aviorstudio/gdlint/releases/latest">GitHub Releases</a> and make <code>gdlint.exe</code> available on <code>PATH</code>.</p>
+</section><section>
+  <h2 id="check">Run your first check</h2>
+<p>Open a terminal in the directory containing <code>project.godot</code>. A plain run checks the project and prints findings with file paths and line numbers.</p><div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy commands" title="Copy" hidden></button></div><pre tabindex="0"><code>cd path/to/godot_project
+gdlint</code></pre></div><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint</code><button type="button" class="copy" data-copy aria-label="Copy check the Counter project command" title="Copy" hidden></button></figcaption><img src="../assets/findings.png" width="900" height="520" alt="gdlint reports one print statement in scripts/counter.gd at line 4." loading="lazy"></figure><p>Review the reported lines and run the check again. In this example, removing the debug print clears the error.</p>
+</section><section>
+  <h2 id="configure">Share your project settings</h2>
+<div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint init</code><button type="button" class="copy" data-copy aria-label="Copy initialize the configuration command" title="Copy" hidden></button></div></div><p>The command creates <code>gdlint.toml</code> if it is absent. Commit it with the project so teammates and CI use the same rule settings. See <a href="../docs/#setup">Setup</a> for overrides and legacy configuration.</p>
+</section>
+
+  </article>
+</div>
+  </main>
+</body>
+</html>
