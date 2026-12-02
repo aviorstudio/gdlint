@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A project-local hygiene checker for Godot GDScript projects.">
+  <meta name="theme-color" content="#101419">
+  <meta property="og:title" content="Docs · gdlint">
+  <meta property="og:description" content="A project-local hygiene checker for Godot GDScript projects.">
+  <meta property="og:image" content="http://www.gdlint.dev/assets/findings.png">
+  <title>Docs · gdlint</title>
+  <link rel="canonical" href="http://www.gdlint.dev/docs/">
+  <link rel="icon" href="../assets/gdlint.svg">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../" aria-label="gdlint home"><img src="../assets/gdlint.svg" width="31" height="31" alt="">gdlint</a>
+      <nav class="navigation" aria-label="Main navigation"><a href="../start/">Quickstart</a><a href="../docs/" aria-current="page">Docs</a><a href="https://github.com/aviorstudio/gdlint">GitHub</a></nav>
+    </div>
+  </header>
+  <main id="main">
+<div class="docs-layout wrap">
+  <aside class="on-page">
+    <nav aria-label="On this page">
+      <details open><summary>Setup</summary><div class="on-page-subsections" role="group" aria-label="Setup topics"><a href="#setup">Set project rules</a>
+<a href="#patterns">Scope exceptions</a>
+<a href="#legacy-config">Move an older configuration to TOML</a></div></details>
+      <details open><summary>Usage</summary><div class="on-page-subsections" role="group" aria-label="Usage topics"><a href="#usage">Review errors, warnings, and debt</a>
+<a href="#review-fixes">Review automatic fixes</a>
+<a href="#json">Read findings in scripts</a></div></details>
+      <details open><summary>Testing</summary><div class="on-page-subsections" role="group" aria-label="Testing topics"><a href="#testing">Check a project in CI</a>
+<a href="#verify-source">Verify changes to gdlint</a></div></details>
+      <details open><summary>Architecture</summary><div class="on-page-subsections" role="group" aria-label="Architecture topics"><a href="#architecture">How checks are applied</a></div></details>
+      <details open><summary>Examples</summary><div class="on-page-subsections" role="group" aria-label="Examples topics"><a href="#examples">Follow a debug-print finding</a></div></details>
+    </nav>
+  </aside>
+  <article class="article">
+    <h1 class="visually-hidden">Docs</h1>
+<section>
+  <h2 id="setup">Setup</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="project-config">Set project rules</h3>
+<p>Create <code>gdlint.toml</code> beside <code>project.godot</code> with <code>gdlint init</code>. To use a second checked-in policy for the same project, specify it from the project root.</p><div class="listing"><div class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint --config gdlint-strict.toml</code><button type="button" class="copy" data-copy aria-label="Copy check with the strict configuration command" title="Copy" hidden></button></div></div><p>Unset values inherit the defaults. Use <code>false</code> to switch off a check and an empty array to clear an inherited pattern list.</p><div class="listing"><div class="listing-bar"><strong><span class="file-icon" aria-hidden="true"></span>gdlint.toml</strong><button type="button" class="copy" data-copy aria-label="Copy gdlint.toml" title="Copy" hidden></button></div><pre tabindex="0"><code>[errors]
+print_statements = false
+
+[warnings]
+empty_functions = true
+
+[settings]
+ignore_patterns = []</code></pre></div>
+</section>
+<section>
+  <h3 id="patterns">Scope exceptions</h3>
+<p><code>ignore_patterns</code> applies to all rules. Use <code>unused_ignore_patterns</code> or <code>variant_ignore_patterns</code> to skip only unused-symbol or explicit <code>Variant</code> checks for matching paths. When the comments rule is enabled, <code>allowed_comment_prefixes</code> specifies exceptions.</p>
+</section>
+<section>
+  <h3 id="legacy-config">Move an older configuration to TOML</h3>
+<p>The current CLI expects TOML. If a project has only <code>gdlint.json</code>, write the equivalent settings in <code>gdlint.toml</code> and archive the old file separately. Preserve explicit false values and empty pattern lists. An explicitly selected config path must exist.</p><p>The <a href="https://github.com/aviorstudio/gdlint#config">README configuration reference</a> covers JSON null conversion for older configurations.</p>
+</section>
+</div>
+</section><section>
+  <h2 id="usage">Usage</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="check-modes">Review errors, warnings, and debt</h3>
+<p>Default checks flag debug output, unnecessary <code>pass</code>, orphaned <code>.gd.uid</code> files, and indentation. Enable checks for unused symbols, dynamic <code>has_method()</code>, explicit <code>Variant</code>, or missing public return types in the project config.</p><div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy commands" title="Copy" hidden></button></div><pre tabindex="0"><code>gdlint -warn
+gdlint -debt
+gdlint -benchmark</code></pre></div><p><code>-warn</code> shows enabled warning details. <code>-debt</code> lists <code>[TECH DEBT]</code> comments separately. <code>-benchmark</code> adds the run duration.</p>
+</section>
+<section>
+  <h3 id="review-fixes">Review automatic fixes</h3>
+<p>Run on a clean branch so the changes are easy to review. The fixer can remove code and files that static checks flag as unused. Inspect the result and run the project’s tests before committing.</p><div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy commands" title="Copy" hidden></button></div><pre tabindex="0"><code>gdlint -fix
+git diff
+git status --short
+gdlint</code></pre></div>
+</section>
+<section>
+  <h3 id="json">Read findings in scripts</h3>
+<figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint --json</code><button type="button" class="copy" data-copy aria-label="Copy get JSON findings command" title="Copy" hidden></button></figcaption><img src="../assets/machine.png" width="900" height="520" alt="A JSON result with one error giving the print statement’s category, file, line, message, and severity." loading="lazy"></figure><p>The JSON document goes to stdout and operational diagnostics go to stderr. Exit <code>0</code> means the run succeeded, <code>1</code> means findings or a check failure, and <code>2</code> means invalid CLI usage. Add <code>-warn</code> to include warning rows.</p>
+</section>
+</div>
+</section><section>
+  <h2 id="testing">Testing</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="check-in-ci">Check a project in CI</h3>
+<p>Pin the binary release you run in CI. Set the working directory to the Godot project root and run a plain <code>gdlint</code> check. The exit code lets the job fail on errors. Use <code>--json</code> when another tool needs the finding fields.</p>
+</section>
+<section>
+  <h3 id="verify-source">Verify changes to gdlint</h3>
+<p>The source repository pins the native toolchain in Mise. Prepare it, build the verified artifacts, then run the declared tests.</p><div class="listing"><div class="listing-bar"><strong><span class="terminal-icon" aria-hidden="true"></span>Terminal</strong><button type="button" class="copy" data-copy aria-label="Copy commands" title="Copy" hidden></button></div><pre tabindex="0"><code>mise run setup
+mise run build
+mise run test</code></pre></div>
+</section>
+</div>
+</section><section>
+  <h2 id="architecture">Architecture</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="analysis-flow">How checks are applied</h3>
+<figure class="diagram"><figcaption>From project files to findings</figcaption><ol class="flow"><li><strong>Project root</strong><span>Find project.godot</span></li><li class="focus-node"><strong>Settings</strong><span>Use TOML and defaults</span></li><li><strong>Scan</strong><span>Analyze GDScript and UIDs</span></li><li><strong>Report</strong><span>Print terminal or JSON results</span></li></ol></figure><p>Rules read source and references within the project. Apply your own workspace layout, directory naming, autoload ownership, and import layering rules separately.</p>
+</section>
+</div>
+</section><section>
+  <h2 id="examples">Examples</h2>
+<div class="docs-sections">
+<section>
+  <h3 id="debug-print">Follow a debug-print finding</h3>
+<p>In a disposable Godot project, save this script as <code>scripts/counter.gd</code>. The default print check reports line four.</p><div class="listing"><div class="listing-bar"><strong><span class="file-icon" aria-hidden="true"></span>scripts/counter.gd</strong><button type="button" class="copy" data-copy aria-label="Copy scripts/counter.gd" title="Copy" hidden></button></div><pre tabindex="0"><code>extends Node
+
+func _ready() -&gt; void:
+	print(&quot;counter ready&quot;)</code></pre></div><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint</code><button type="button" class="copy" data-copy aria-label="Copy report the print statement command" title="Copy" hidden></button></figcaption><img src="../assets/findings.png" width="900" height="520" alt="gdlint reports one print statement in scripts/counter.gd at line 4." loading="lazy"></figure><p>For this example, replace the debug print with <code>set_process(true)</code> and check again.</p><figure class="output"><figcaption class="command-bar"><span class="terminal-prompt" aria-hidden="true">$</span><code>gdlint</code><button type="button" class="copy" data-copy aria-label="Copy check again command" title="Copy" hidden></button></figcaption><img src="../assets/clean.png" width="900" height="520" alt="gdlint reports no issues after the debug print is removed." loading="lazy"></figure>
+</section>
+</div>
+</section>
+
+  </article>
+</div>
+  </main>
+</body>
+</html>
