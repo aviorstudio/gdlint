@@ -4,12 +4,14 @@ import io
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
 
 
 class Installer(unittest.TestCase):
+    @unittest.skipUnless(sys.platform in ('linux', 'darwin'), 'The shell installer supports Linux and macOS')
     def test_release_archives(self):
         script = Path('install.sh').resolve()
         old = b'previous executable\n'

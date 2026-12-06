@@ -1,14 +1,68 @@
 """Exercise the actual archived CLI using disposable project directories."""
-import json
+import hashlib
+import os
 from pathlib import Path
+import platform
+import stat
 import subprocess
+import tarfile
 import tempfile
+import tomllib
+import zipfile
 
-import os, sys, tomllib
-sys.path.insert(0, str(Path(os.environ['TOOLS_ROOT']) / 'helpers'))
-import native_cli
-package = tomllib.loads(Path('cookbook.toml').read_text())['package']
-record = native_cli.native_target(package)
+
+def archived_binary(destination):
+    system = os.environ.get('AKROS_RUST_PLATFORM') or platform.system()
+    detected_architecture = {
+        'amd64': 'x86_64', 'x86_64': 'x86_64',
+        'aarch64': 'arm64', 'arm64': 'arm64',
+    }.get(platform.machine().lower())
+    architecture = os.environ.get('AKROS_RUST_ARCH') or detected_architecture
+    windows = system == 'Windows'
+    executable = 'gdlint.exe' if windows else 'gdlint'
+    extension = 'zip' if windows else 'tar.gz'
+    archive = Path('dist') / f'gdlint_{system}_{architecture}.{extension}'
+    checksums = {
+        filename: digest
+        for digest, filename in (
+            line.split() for line in Path('dist/checksums.txt').read_text().splitlines()
+        )
+    }
+    with archive.open('rb') as source:
+        assert hashlib.file_digest(source, 'sha256').hexdigest() == checksums[archive.name]
+
+    expected = {
+        executable: Path(os.environ['GDLINT_TEST_BINARY']).read_bytes(),
+        'README.md': Path('README.md').read_bytes(),
+    }
+    destination.mkdir()
+    binary = destination / executable
+    if windows:
+        with zipfile.ZipFile(archive) as package:
+            assert sorted(package.namelist()) == sorted(expected)
+            for name, contents in expected.items():
+                entry = package.getinfo(name)
+                kind = stat.S_IFMT(entry.external_attr >> 16)
+                assert not entry.is_dir() and kind in (0, stat.S_IFREG)
+                assert entry.file_size == len(contents)
+                archived = package.read(entry)
+                assert archived == contents
+                if name == executable:
+                    binary.write_bytes(archived)
+    else:
+        with tarfile.open(archive, 'r:gz') as package:
+            assert sorted(package.getnames()) == sorted(expected)
+            for name, contents in expected.items():
+                entry = package.getmember(name)
+                assert entry.isfile() and entry.size == len(contents)
+                with package.extractfile(entry) as source:
+                    archived = source.read()
+                assert archived == contents
+                if name == executable:
+                    binary.write_bytes(archived)
+
+    binary.chmod(0o755)
+    return binary
 
 
 def run(binary, root, args, success=True, message=None):
@@ -21,7 +75,7 @@ def run(binary, root, args, success=True, message=None):
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
-    binary = native_cli.inspect_archive(Path('dist') / native_cli.archive_name(package, record), package, record, root / 'binary')
+    binary = archived_binary(root / 'binary')
     project = root / 'project'
     project.mkdir()
     run(binary, project, ['version'], message='gdlint ')
