@@ -12,11 +12,12 @@ import zipfile
 
 
 def archived_binary(destination):
-    system = platform.system()
-    architecture = {
+    system = os.environ.get('AKROS_RUST_PLATFORM') or platform.system()
+    detected_architecture = {
         'amd64': 'x86_64', 'x86_64': 'x86_64',
         'aarch64': 'arm64', 'arm64': 'arm64',
-    }[platform.machine().lower()]
+    }.get(platform.machine().lower())
+    architecture = os.environ.get('AKROS_RUST_ARCH') or detected_architecture
     windows = system == 'Windows'
     executable = 'gdlint.exe' if windows else 'gdlint'
     extension = 'zip' if windows else 'tar.gz'
