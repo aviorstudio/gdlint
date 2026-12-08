@@ -122,7 +122,7 @@ mise run build
 
 ## Contributor verification
 
-`mise.toml` pins contributor SDKs. The canonical generated task block in root `mise.toml` selects an immutable revision of the shared cookbook and binds it to `cookbook.toml`.
+`mise.toml` pins contributor SDKs and defines the repository’s build and test tasks. `.akros/action.yml` pins the Akros version used to check the repository and verify releases.
 
 ```sh
 mise run help
