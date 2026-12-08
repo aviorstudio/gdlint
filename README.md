@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 3e419633d92c2c27514ec5ac665f12d83ab0532764732e09067d3e5f8cabe8ad -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 8f1cdefff70f037817b5a28d2bf28646f7f10f05869a5f1709b123525842479d -->
 
 # gdlint
 
@@ -122,7 +122,7 @@ mise run build
 
 ## Contributor verification
 
-`mise.toml` pins contributor SDKs. The canonical generated task block in root `mise.toml` selects an immutable revision of the shared cookbook and binds it to `cookbook.toml`.
+`mise.toml` pins contributor SDKs and defines the repository’s build and test tasks. `.akros/action.yml` pins the Akros version used to check the repository and verify releases.
 
 ```sh
 mise run help
