@@ -18,3 +18,4 @@ kind = "tool"
 component = "gdlint"
 [workflows]
 merge = "ci-legacy"
+ci = "rust-cli-native-six-platform-macos-15"
