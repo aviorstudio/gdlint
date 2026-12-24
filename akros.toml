@@ -16,3 +16,5 @@ managed = ["nicodes/komizo/*"]
 name = "gdlint"
 kind = "tool"
 component = "gdlint"
+[workflows]
+merge = "ci-legacy"
